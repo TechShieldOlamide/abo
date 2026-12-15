@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Àbò self-check: security and data protection for small organisations</title>
+<meta name="description" content="A free 15-minute security and data protection self-check for small organisations. Nothing you enter leaves your browser.">
+<style>
+:root{--ink:#14233a;--muted:#5a6578;--line:#dfe3ea;--bg:#f6f7f9;--accent:#0f6e56;--accent-soft:#e3f3ec;--warn:#9a5b00;--warn-soft:#fdf1dc;--bad:#a32d2d;--bad-soft:#fbe9e9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:32px 0 8px}
+p.lead{color:var(--muted);margin:0 0 16px}
+.note{background:var(--accent-soft);border-radius:10px;padding:12px 16px;font-size:14px}
+fieldset{border:1px solid var(--line);background:#fff;border-radius:12px;margin:14px 0;padding:16px 18px}
+legend{font-weight:600;padding:0 6px}
+.why{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+.opts input{margin-right:6px}
+.opts label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+button{font:inherit;border:0;border-radius:10px;padding:12px 20px;background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+#err{color:var(--bad);font-size:14px;margin-left:12px}
+#result{display:none}
+.score{display:flex;align-items:baseline;gap:12px;margin:8px 0}
+.score b{font-size:44px}
+.fix{background:#fff;border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:10px;padding:12px 16px;margin:10px 0}
+.fix.p2{border-left-color:var(--warn)}
+.fix h3{margin:0 0 4px;font-size:17px}
+.fix ol{margin:6px 0 0;padding-left:20px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.p1 .tag{color:var(--bad)} .p2 .tag{color:var(--warn)}
+footer{color:var(--muted);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+@media print{.noprint,#quiz{display:none!important}body{background:#fff}#result{display:block!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Àbò self-check</h1>
+<p class="lead">A free 15-minute security and data protection checkup for small organisations: clinics, pharmacies, NGOs, schools, cooperatives and small businesses. Answer honestly and you'll get a short, ranked list of fixes you can do yourself.</p>
+<p class="note">Private by design: nothing you enter leaves your browser. There is no sign-up, no tracking and no data stored.</p>
+
+<form id="quiz" novalidate></form>
+<div class="noprint" style="margin-top:18px"><button id="go" type="button">See my results</button><span id="err" role="alert"></span></div>
+
+<section id="result" aria-live="polite">
+<h2>Your results</h2>
+<div class="score"><b id="pct">0%</b><span id="band"></span></div>
+<p id="summary" class="why"></p>
+<div id="fixes"></div>
+<div class="noprint" style="display:flex;gap:10px;margin-top:16px"><button type="button" onclick="window.print()">Print or save as PDF</button><button class="ghost" type="button" id="again">Start again</button></div>
+</section>
+
+<footer>Àbò ("protection" in Yoruba) is an open-source project. This self-check is general guidance, not legal advice. NDPA means the Nigeria Data Protection Act 2023. Code: MIT licence. Content: CC BY 4.0.</footer>
+</main>
+<script>
+const Q=[
+ {id:"mfa",area:"Accounts",w:5,q:"Do all staff use two-step login (a code or app, not only a password) on work email?",why:"Stolen passwords are the most common way small organisations get hacked.",fix:"Turn on two-step login for every work email account",steps:["Google: myaccount.google.com → Security → 2-Step Verification.","Microsoft: account.microsoft.com → Security → Advanced security options.","Prefer an authenticator app over SMS where possible."]},
+ {id:"shared",area:"Accounts",w:4,q:"Does each person have their own login, with no shared accounts or passwords?",why:"Shared logins make it impossible to remove one person's access or see who did what.",fix:"Give each person their own account",steps:["List every shared login (email, bank, social media, booking tools).","Create individual accounts, or use the tool's 'add team member' feature.","Change the shared password once everyone has moved."]},
+ {id:"pw",area:"Accounts",w:3,q:"Does everyone use a different password for each work account (for example with a password manager)?",why:"One leaked password reused everywhere opens every door.",fix:"Use a password manager",steps:["Pick a free option such as Bitwarden.","Start with email, banking and anything holding customer data.","Never send passwords over WhatsApp or SMS."]},
+ {id:"leavers",area:"Accounts",w:4,q:"When someone leaves, do you remove their access to all work accounts on their last day?",why:"Former staff and volunteers often keep access for months.",fix:"Make an exit checklist",steps:["Write down every system a person can access.","On their last day: disable their accounts and change any passwords they knew.","Collect work devices and remove them from shared WhatsApp groups."]},
+ {id:"admins",area:"Accounts",w:2,q:"Are admin rights limited to one or two trusted people?",why:"Every admin account is a key to everything.",fix:"Reduce admin accounts",steps:["Check who is an admin in your email, website and finance tools.","Keep two at most, both with two-step login."]},
+ {id:"apps",area:"Connected apps",w:4,q:"Do you know which apps can read your work email or files, and have you checked in the last 6 months?",why:"Free apps and add-ons often get broad access to inboxes and files without anyone noticing.",fix:"Review apps connected to your email and files",steps:["Google: myaccount.google.com/connections, review and remove anything you don't use.","Microsoft 365: go to myapplications.microsoft.com, open each app and choose Manage your application to remove its access.","Remove anything you don't recognise or no longer use."]},
+ {id:"backup",area:"Devices and data",w:5,q:"Do you back up important files automatically, and have you tried restoring from the backup?",why:"Ransomware, theft or a broken laptop can wipe out years of records.",fix:"Set up automatic backups and test them",steps:["Back up to a cloud service and keep a second copy offline or in another account.","Restore one file this month to prove it works.","Repeat the test every 3 months."]},
+ {id:"updates",area:"Devices and data",w:3,q:"Are phones and computers set to install updates automatically?",why:"Updates close holes that attackers already know about.",fix:"Switch on automatic updates",steps:["Phones: Settings → Software update → automatic.","Computers: turn on automatic updates for the system and the browser.","Replace devices that no longer get updates."]},
+ {id:"lock",area:"Devices and data",w:3,q:"Do all work phones and laptops have a screen lock, and can you wipe them if lost?",why:"A lost unlocked phone exposes every account and chat on it.",fix:"Lock and track every work device",steps:["Set a PIN or fingerprint lock on every device.","Turn on Find My Device (Android) or Find My (Apple).","Know how to erase a device remotely before you need to."]},
+ {id:"phish",area:"People",w:4,q:"Do staff check payment or bank-detail changes by phone call before paying?",why:"Fake invoices and changed bank details are a common way small organisations lose money.",fix:"Add a call-back rule for payments",steps:["Any new or changed bank details must be confirmed by calling a known number.","Never use a phone number from the same email or message.","Share three examples of fake messages with staff."]},
+ {id:"inventory",area:"Data protection (NDPA)",w:3,q:"Do you know what personal data you hold (staff, customers, patients) and where it is stored?",why:"You can't protect data you don't know you have. The NDPA expects you to know.",fix:"List the personal data you hold",steps:["Make a simple table: what data, whose, why you need it, where it lives, who can see it.","Include WhatsApp groups, spreadsheets and paper files.","Review it once a year."]},
+ {id:"notice",area:"Data protection (NDPA)",w:2,q:"Do you tell people what data you collect from them, why, and how long you keep it?",why:"The NDPA requires a clear privacy notice.",fix:"Publish a short privacy notice",steps:["Say what you collect, why, who you share it with and how long you keep it.","Add how people can ask to see or delete their data.","Put it on your website, forms and reception desk."]},
+ {id:"minimise",area:"Data protection (NDPA)",w:2,q:"Do you collect only the data you need, and delete it when you no longer need it?",why:"Data you don't keep can't be leaked.",fix:"Collect less and delete old data",steps:["Remove form fields you don't use.","Set a retention period for each type of record.","Delete or archive old records on a schedule."]},
+ {id:"breach",area:"Data protection (NDPA)",w:3,q:"If data were leaked or a device stolen, do you know exactly who does what in the first 72 hours?",why:"The NDPA expects serious breaches to be reported to the NDPC within 72 hours.",fix:"Write a one-page breach plan",steps:["Name who decides, who contacts affected people and who contacts the NDPC.","List the first steps: change passwords, lock accounts, preserve evidence.","Keep it printed somewhere everyone can find it."]},
+ {id:"whatsapp",area:"Data protection (NDPA)",w:2,q:"Do you avoid sharing sensitive personal data (IDs, medical or financial details) in large WhatsApp groups or personal email?",why:"Group chats spread sensitive data to more people and devices than needed.",fix:"Move sensitive data off group chats",steps:["Share sensitive files only with the people who need them.","Use your work email or a shared drive with access controls.","Turn on disappearing messages for groups that must discuss cases."]}
+];
+const OPTS=[["yes","Yes",0],["partly","Partly",.5],["no","No",1],["unsure","Not sure",1]];
+const form=document.getElementById('quiz');
+let area="";
+Q.forEach((x,i)=>{
+ if(x.area!==area){area=x.area;const h=document.createElement('h2');h.textContent=area;form.appendChild(h);}
+ const fs=document.createElement('fieldset');
+ const lg=document.createElement('legend');lg.textContent=(i+1)+". "+x.q;fs.appendChild(lg);
+ const w=document.createElement('p');w.className='why';w.textContent=x.why;fs.appendChild(w);
+ const o=document.createElement('div');o.className='opts';
+ OPTS.forEach(([v,l])=>{const lab=document.createElement('label');const inp=document.createElement('input');inp.type='radio';inp.name=x.id;inp.value=v;lab.appendChild(inp);lab.appendChild(document.createTextNode(l));o.appendChild(lab);});
+ fs.appendChild(o);form.appendChild(fs);
+});
+form.addEventListener('change',()=>{document.getElementById('err').textContent='';});
+document.getElementById('go').onclick=()=>{
+ const missing=Q.filter(x=>!form.querySelector('input[name="'+x.id+'"]:checked'));
+ if(missing.length){document.getElementById('err').textContent='Answer all '+Q.length+' questions first ('+missing.length+' left).';return;}
+ let max=0,gap=0;const todo=[];
+ Q.forEach(x=>{const v=form.querySelector('input[name="'+x.id+'"]:checked').value;const g=OPTS.find(o=>o[0]===v)[2];max+=x.w;gap+=x.w*g;if(g>0)todo.push({x,g,s:x.w*g,v});});
+ const pct=Math.round(100*(1-gap/max));
+ document.getElementById('pct').textContent=pct+'%';
+ document.getElementById('band').textContent=pct>=80?'Strong foundations':pct>=50?'Some gaps to close':'Urgent gaps to close';
+ todo.sort((a,b)=>b.s-a.s);
+ document.getElementById('summary').textContent=todo.length?('Start with the first three fixes below. Each is free and takes under a day.'):'Well done. Repeat this check every 6 months.';
+ const box=document.getElementById('fixes');box.innerHTML='';
+ todo.forEach((t,i)=>{const p=t.s>=3?'p1':'p2';const d=document.createElement('div');d.className='fix '+p;
+  const tag=document.createElement('div');tag.className='tag';tag.textContent=(i+1)+' · '+(p==='p1'?'High priority':'Medium priority')+(t.v==='unsure'?' · you weren\'t sure':'');
+  const h=document.createElement('h3');h.textContent=t.x.fix;const ol=document.createElement('ol');
+  t.x.steps.forEach(s=>{const li=document.createElement('li');li.textContent=s;ol.appendChild(li);});
+  d.append(tag,h,ol);box.appendChild(d);});
+ const r=document.getElementById('result');r.style.display='block';r.scrollIntoView({behavior:'smooth'});
+};
+document.getElementById('again').onclick=()=>{form.reset();document.getElementById('result').style.display='none';window.scrollTo(0,0);};
+</script>
+</body>
+</html>
